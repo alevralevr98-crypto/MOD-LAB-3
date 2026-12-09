@@ -26,9 +26,15 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install Android NDK
+      - name: Install NDK
         run: |
           sdkmanager --install "ndk;27.0.12077973"
+
+      - name: Check Project Files
+        run: |
+          ls -la
+          ls -la src
+          test -f CMakeLists.txt
 
       - name: Configure CMake
         run: |
@@ -38,7 +44,7 @@ jobs:
             -DANDROID_PLATFORM=29 \
             -DCMAKE_BUILD_TYPE=Release
 
-      - name: Compile MOD LAB
+      - name: Compile
         run: cmake --build build --parallel 2
 
       - name: Upload Library
