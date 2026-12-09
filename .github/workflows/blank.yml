@@ -1,31 +1,33 @@
 
-name: Build MOD LAB V3 ARM64
+name: MOD LAB V3 ARM64 Build
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
-      - name: Install NDK
+      - name: Install Android NDK
         run: |
-          yes | sdkmanager --licenses
           sdkmanager --install "ndk;27.0.12077973"
 
       - name: Configure CMake
@@ -36,14 +38,13 @@ jobs:
             -DANDROID_PLATFORM=29 \
             -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build
+      - name: Compile
         run: cmake --build build --parallel 2
 
-      - name: Upload artifact
+      - name: Upload Build
         uses: actions/upload-artifact@v4
         with:
           name: MOD-LAB-V3-ARM64
           path: build/**/*.so
           if-no-files-found: error
-
 
